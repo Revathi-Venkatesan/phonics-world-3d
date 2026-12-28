@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#79c9f5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<title>Phonics World 3D</title>
+<style>
+:root{--ink:#17334c;--gold:#ffca42;--wood:#87421f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#75c9f5;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;touch-action:manipulation}
+body{user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;overflow:hidden;background:linear-gradient(#79c9f5,#e5f7ff 58%,#77c85d);padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.scene{position:absolute;inset:0;background-image:url('assets/world-scene.jpg');background-size:cover;background-position:center}
+.scene:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,36,55,.15),transparent 40%,rgba(8,36,55,.08));pointer-events:none}
+.top{position:absolute;z-index:2;top:2.5%;left:50%;transform:translateX(-50%);color:white;text-shadow:0 3px 4px #67310c,0 0 8px #5c351e;font-weight:1000;font-size:clamp(20px,3.5vw,46px);white-space:nowrap;letter-spacing:.02em}
+.home-actions{position:absolute;z-index:3;left:32%;right:3%;top:35%;height:27%;display:grid;grid-template-columns:repeat(3,1fr);gap:2%}
+.wood-btn{border:clamp(3px,.55vw,7px) solid #ffca42;border-radius:22%;background:linear-gradient(145deg,#a75c2a,#713515);box-shadow:inset 0 3px 5px #ffd77b,0 7px 0 #653016,0 10px 16px #17334c55;color:white;font-size:clamp(15px,2.1vw,29px);font-weight:1000;text-shadow:0 2px 3px #48200d;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6%;padding:2%;cursor:pointer}
+.wood-btn .emoji{font-size:clamp(30px,5vw,65px);filter:drop-shadow(0 4px 2px #321b18)}
+#lesson{display:none;position:absolute;inset:0;z-index:5;background:linear-gradient(145deg,#b8eaff,#f5fcff 62%,#b8ec9a)}
+.lesson-head{position:absolute;top:3%;left:3%;right:3%;display:flex;align-items:center;justify-content:space-between}
+.pill{border:0;border-radius:999px;background:#fff;color:var(--ink);font-weight:900;padding:clamp(9px,1.5vw,16px) clamp(14px,2vw,24px);font-size:clamp(14px,1.6vw,22px);box-shadow:0 4px 0 #b7d5e8}
+.letter-hero{position:absolute;left:5%;top:17%;width:25%;height:63%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.letter{font-size:clamp(120px,25vw,330px);font-weight:1000;line-height:.8;color:#ff8c22;text-shadow:0 9px 0 #bf4b1b,0 15px 20px #633b2b55;animation:float 2.4s ease-in-out infinite}
+.lower{font-size:clamp(48px,8vw,100px);color:#28a7df;text-shadow:0 5px 0 #1671a7}
+@keyframes float{50%{transform:translateY(-12px) rotate(-2deg)}}
+.character{position:absolute;left:34%;top:17%;width:37%;height:55%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.character .art{font-size:clamp(110px,20vw,250px);filter:drop-shadow(0 14px 8px #315b4a55);animation:bounce 1.8s ease-in-out infinite}
+@keyframes bounce{50%{transform:translateY(-14px) rotate(3deg) scale(1.04)}}
+.charname{font-size:clamp(20px,3vw,38px);font-weight:1000;color:#17334c;text-shadow:0 2px white}
+.speech{position:absolute;left:69%;right:3%;top:24%;min-height:24%;border:5px solid #fff;border-radius:28px;background:#fff9e7;padding:2%;display:flex;align-items:center;justify-content:center;text-align:center;color:#17334c;font-weight:900;font-size:clamp(18px,2.4vw,31px);box-shadow:0 7px 0 #e4b84c}
+.word-row{position:absolute;left:6%;right:6%;bottom:5%;display:flex;gap:2%;justify-content:center}
+.word-card{min-width:0;flex:1;max-width:260px;border:4px solid white;border-radius:20px;background:linear-gradient(#fff,#e8f7ff);box-shadow:0 6px 0 #9cc8e3;padding:10px 4px;color:#17334c;font-weight:1000;font-size:clamp(13px,1.6vw,20px);display:flex;flex-direction:column;align-items:center;gap:5px}
+.word-card .emoji{font-size:clamp(34px,5vw,60px)}
+.word-card.active{background:#ffe48a;border-color:#ffb52e;transform:translateY(-5px)}
+.lesson-controls{position:absolute;right:3%;bottom:5%;display:none}
+.alphabet-screen{display:none;position:absolute;inset:0;z-index:6;background:linear-gradient(145deg,#9fe0ff,#f5fcff 58%,#a9e99b);padding:4% 5%}
+.alphabet-title{text-align:center;font-size:clamp(26px,4vw,48px);font-weight:1000;color:#17334c;text-shadow:0 2px white;margin:0 0 2%}
+.alphabet-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:1.4%;height:78%}
+.letter-tile{border:4px solid white;border-radius:22px;background:linear-gradient(145deg,#ffcf58,#ff963f);box-shadow:0 5px 0 #c56a2b;color:white;font-size:clamp(25px,5vw,58px);font-weight:1000;text-shadow:0 3px 3px #81421b}
+.letter-tile:nth-child(3n){background:linear-gradient(145deg,#7bd9ef,#319bd6);box-shadow:0 5px 0 #2076a6}
+.letter-tile:nth-child(3n+1){background:linear-gradient(145deg,#a9e77b,#50b65b);box-shadow:0 5px 0 #31823c}
+.lesson-tools{position:absolute;top:12%;left:3%;right:3%;display:flex;justify-content:center;gap:12px;z-index:2}
+.phoneme-card{position:absolute;left:3%;right:3%;top:76%;text-align:center;color:#17334c;font-size:clamp(14px,1.8vw,22px);font-weight:800}
+#lesson .word-row{bottom:3%}
+#lesson .character{top:15%;height:54%}
+#lesson .speech{top:23%}
+.toast{position:absolute;z-index:10;left:50%;bottom:2%;transform:translateX(-50%);background:#17334c;color:white;border-radius:20px;padding:10px 18px;font-size:14px;display:none}
+@media(orientation:portrait){.top{top:2%}.home-actions{left:5%;right:5%;top:39%;height:34%}.letter-hero{top:12%;left:2%;width:28%;height:55%}.character{left:28%;width:40%;top:16%}.speech{left:68%;right:2%;top:22%;font-size:clamp(14px,3vw,24px)}.word-row{bottom:3%;left:2%;right:2%}.wood-btn{border-radius:18%}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="scene" id="homeScene"></div>
+  <div class="top" id="brand">PHONICS WORLD 3D</div>
+  <div class="home-actions" id="homeActions">
+    <button class="wood-btn" id="learn"><span class="emoji">🔤</span><span>Choose a Letter</span></button>
+    <button class="wood-btn" id="games"><span class="emoji">🎮</span><span>Games</span></button>
+    <button class="wood-btn" id="explore"><span class="emoji">🔭</span><span>Explore</span></button>
+  </div>
+  <section class="alphabet-screen" id="alphabetScreen">
+    <button class="pill" id="alphabetHome">← Home</button>
+    <h1 class="alphabet-title">Choose your letter!</h1>
+    <div class="alphabet-grid" id="alphabetGrid"></div>
+  </section>
+  <section id="lesson" aria-label="Letter lesson">
+    <div class="lesson-head">
+      <button class="pill" id="back">← Letters</button>
+      <button class="pill" id="repeat">🔊 Hear slowly</button>
+      <button class="pill" id="next">Next letter ➜</button>
+    </div>
+    <div class="lesson-tools">
+      <button class="pill" id="phonemeButton">Hear the letter sound</button>
+      <button class="pill" id="sayWord">Say the word</button>
+    </div>
+    <div class="letter-hero"><div class="letter" id="bigLetter">A</div><div class="lower" id="smallLetter">a</div></div>
+    <div class="character"><div class="art" id="characterArt">🐜</div><div class="charname" id="characterName">Andy the Ant</div></div>
+    <div class="speech" id="speech">Hi! I'm Andy the Ant. A is for ant!</div>
+    <div class="word-row" id="wordRow"></div>
+  </section>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+const data = [
+["A","ant","🐜","Andy the Ant","A is for ant! Ant starts with the short A sound.","An ant is a tiny insect with six legs.",["ant","apple","alligator"]],
+["B","ball","⚽","Benny the Ball","B makes /b/—close your lips and release. No extra vowel. B is for ball!","A ball can bounce high!",["ball","bear","butterfly"]],
+["C","cat","🐱","Coco the Cat","C says /k/. C is for cat!","A cat says meow!",["cat","car","cake"]],
+["D","dog","🐶","Daisy the Dog","D says /d/. D is for dog!","A dog can wag its tail!",["dog","duck","drum"]],
+["E","egg","🥚","Eddie the Egg","E says short E, like egg!","An egg is smooth and oval.",["egg","elephant","elbow"]],
+["F","fish","🐠","Freddie the Fish","F says /f/. F is for fish!","A fish swims in water.",["fish","frog","flower"]],
+["G","goat","🐐","Gigi the Goat","G says /g/. G is for goat!","A goat says maa!",["goat","grapes","guitar"]],
+["H","hat","🎩","Happy the Hat","H says /h/. H is for hat!","A hat goes on your head.",["hat","horse","house"]],
+["I","igloo","🧊","Iggy the Igloo","I says short I, like igloo!","An igloo is a house made of snow blocks.",["igloo","insect","ink"]],
+["J","jam","🍓","Jelly the Jam","J says /dʒ/. J is for jam!","Jam is sweet and fruity.",["jam","jet","jellyfish"]],
+["K","kite","🪁","Kiki the Kite","K says /k/. K is for kite!","A kite flies in the wind.",["kite","koala","key"]],
+["L","lion","🦁","Leo the Lion","L says /l/. L is for lion!","A lion has a big mane.",["lion","leaf","lemon"]],
+["M","moon","🌙","Mimi the Moon","M says /m/. M is for moon!","The moon shines at night.",["moon","monkey","milk"]],
+["N","nest","🪺","Nina the Nest","N says /n/. N is for nest!","A bird makes a nest.",["nest","nose","nurse"]],
+["O","octopus","🐙","Ollie the Octopus","O says short O, like octopus!","An octopus has eight arms.",["octopus","orange","ostrich"]],
+["P","pig","🐷","Poppy the Pig","P makes /p/—a quick puff of air, with no extra vowel. P is for pig!","A pig likes to roll in mud.",["pig","pizza","penguin"]],
+["Q","queen","👑","Queenie the Queen","Q is usually followed by U. Q is for queen!","A queen wears a crown.",["queen","quilt","quail"]],
+["R","rabbit","🐰","Ruby the Rabbit","R says /r/. R is for rabbit!","A rabbit has long ears.",["rabbit","rainbow","rocket"]],
+["S","sun","☀️","Sunny the Sun","S says /s/. S is for sun!","The sun gives us light and warmth.",["sun","snake","star"]],
+["T","tiger","🐯","Tilly the Tiger","T makes /t/—a quick tongue tap, with no extra vowel. T is for tiger!","A tiger has stripes.",["tiger","train","turtle"]],
+["U","umbrella","☂️","Uma the Umbrella","U says short U, like umbrella!","An umbrella keeps us dry.",["umbrella","up","unicorn"]],
+["V","van","🚐","Vinny the Van","V says /v/. V is for van!","A van can carry people.",["van","violin","vase"]],
+["W","whale","🐳","Wally the Whale","W says /w/. W is for whale!","A whale is a huge sea animal.",["whale","watch","watermelon"]],
+["X","xylophone","🎼","Xena the Xylophone","X often says /ks/, like at the end of fox.","A xylophone makes music.",["xylophone","x-ray","fox"]],
+["Y","yo-yo","🪀","Yoyo the Yo-yo","Y says /y/. Y is for yo-yo!","A yo-yo goes up and down.",["yo-yo","yacht","yogurt"]],
+["Z","zebra","🦓","Ziggy the Zebra","Z says /z/. Z is for zebra!","A zebra has black and white stripes.",["zebra","zipper","zoo"]]
+];
+const $=id=>document.getElementById(id);
+let index=0, wordIndex=0;
+function speak(text, rate=0.62){
+  if(!("speechSynthesis" in window)){toast("Audio speech is not available in this browser.");return;}
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang="en-US"; u.rate=rate; u.pitch=1.05;
+  const voices=speechSynthesis.getVoices();
+  const v=voices.find(x=>x.lang==="en-US" && /Samantha|Ava|Zoe|Jenny|Aria|Google US English/i.test(x.name)) || voices.find(x=>x.lang==="en-US");
+  if(v)u.voice=v;
+  speechSynthesis.speak(u);
+}
+function toast(t){$("toast").textContent=t;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2600)}
+function showHome(){
+ $("lesson").style.display="none";$("alphabetScreen").style.display="none";
+ $("homeScene").style.display="block";$("homeActions").style.display="grid";$("brand").style.display="block";
+ speechSynthesis.cancel();
+}
+function showAlphabet(){
+ $("homeScene").style.display="none";$("homeActions").style.display="none";$("brand").style.display="none";
+ $("lesson").style.display="none";$("alphabetScreen").style.display="block";speechSynthesis.cancel();
+ const grid=$("alphabetGrid");grid.innerHTML="";
+ data.forEach((d,i)=>{const b=document.createElement("button");b.className="letter-tile";b.textContent=d[0];b.setAttribute("aria-label","Choose letter "+d[0]);b.onclick=()=>showLesson(i);grid.appendChild(b)});
+}
+function showLesson(i=0){
+ index=(i+26)%26;wordIndex=0;
+ $("homeScene").style.display="none";$("homeActions").style.display="none";$("brand").style.display="none";
+ $("alphabetScreen").style.display="none";$("lesson").style.display="block";
+ renderLesson();
+ // Deliberately no automatic speech. Child chooses what to hear.
+}
+function renderLesson(){
+ const d=data[index];
+ $("bigLetter").textContent=d[0];$("smallLetter").textContent=d[0].toLowerCase();
+ $("characterArt").textContent=d[2];$("characterName").textContent=d[3];
+ $("speech").textContent=`Tap the character to hear about ${d[1]}.`;
+ $("wordRow").innerHTML="";
+ d[6].forEach((w,n)=>{const b=document.createElement("button");b.className="word-card"+(n===wordIndex?" active":"");b.innerHTML=`<span class="emoji">${wordEmoji(w)}</span><span>${w.toUpperCase()}</span>`;b.onclick=()=>{wordIndex=n;renderLesson();speak(`${w}. ${wordDescription(w,d)}`,0.58)};$("wordRow").appendChild(b)});
+ $("phonemeButton").textContent=`Letter sound: ${phonemeLabel(d[0])}`;
+}
+function phonemeLabel(letter){
+ const sounds={A:"short A",B:"/b/ (no extra vowel)",C:"/k/ as in cat",D:"/d/",E:"short E",F:"/f/",G:"/g/ as in goat",H:"/h/",I:"short I",J:"/j/ as in jam",K:"/k/",L:"/l/",M:"/m/",N:"/n/",O:"short O",P:"/p/ (no extra vowel)",Q:"/kw/ as in queen",R:"/r/",S:"/s/",T:"/t/ (no extra vowel)",U:"short U",V:"/v/",W:"/w/",X:"/ks/ as in box",Y:"/y/",Z:"/z/"};
+ return sounds[letter]||"letter sound";
+}
+function wordEmoji(w){const map={ant:"🐜",apple:"🍎",alligator:"🐊",ball:"⚽",bear:"🐻",butterfly:"🦋",cat:"🐱",car:"🚗",cake:"🎂",dog:"🐶",duck:"🦆",drum:"🥁",egg:"🥚",elephant:"🐘",elbow:"💪",fish:"🐠",frog:"🐸",flower:"🌼",goat:"🐐",grapes:"🍇",guitar:"🎸",hat:"🎩",horse:"🐴",house:"🏠",igloo:"🧊",insect:"🐞",ink:"🖋️",jam:"🍓",jet:"✈️",jellyfish:"🪼",kite:"🪁",koala:"🐨",key:"🔑",lion:"🦁",leaf:"🍃",lemon:"🍋",moon:"🌙",monkey:"🐵",milk:"🥛",nest:"🪺",nose:"👃",nurse:"👩‍⚕️",octopus:"🐙",orange:"🍊",ostrich:"🦤",pig:"🐷",pizza:"🍕",penguin:"🐧",queen:"👑",quilt:"🛏️",quail:"🐦",rabbit:"🐰",rainbow:"🌈",rocket:"🚀",sun:"☀️",snake:"🐍",star:"⭐",tiger:"🐯",train:"🚂",turtle:"🐢",umbrella:"☂️",up:"⬆️",unicorn:"🦄",van:"🚐",violin:"🎻",vase:"🏺",whale:"🐳",watch:"⌚",watermelon:"🍉",xylophone:"🎼","x-ray":"🩻",fox:"🦊","yo-yo":"🪀",yacht:"🛥️",yogurt:"🥣",zebra:"🦓",zipper:"🤐",zoo:"🦒"};return map[w]||"✨"}
+function wordDescription(w,d){const desc={ant:"A tiny insect with six legs.",apple:"A crunchy fruit.",alligator:"A big reptile with a long tail."};return desc[w]||`This is a ${w}.`;}
+$("learn").onclick=showAlphabet;
+$("games").onclick=()=>{showAlphabet();toast("Choose a letter to play a game!")};
+$("explore").onclick=showAlphabet;
+$("alphabetHome").onclick=showHome;
+$("back").onclick=showAlphabet;
+$("repeat").onclick=()=>{const d=data[index];speak(`The letter ${d[0]}. ${d[4]}`,0.55)};
+$("next").onclick=()=>showLesson(index+1);
+$("phonemeButton").onclick=()=>{const d=data[index];const note=phonemeLabel(d[0]);$("speech").textContent=note+". Listen to the word example below.";const coaching={A:"Say the short A sound, as in ant.",B:"For B, close your lips, then release a little burst of voice. Do not add an uh sound. Listen to ball.",C:"For C in cat, make the quick k sound at the back of your mouth.",D:"For D, touch your tongue just behind your top teeth and release your voice.",P:"For P, close your lips and release a small puff of air. Do not add an uh sound.",T:"For T, touch your tongue just behind your top teeth and release a small puff of air."};speak(coaching[d[0]]||`The letter ${d[0]}. Listen to the example word ${d[1]}.`,0.48)};
+$("sayWord").onclick=()=>{const d=data[index];const w=d[6][wordIndex];speak(w,0.55)};
+$("characterArt").onclick=()=>{const d=data[index];speak(`${d[3]}. ${d[4]}`,0.55)};
+$("bigLetter").onclick=()=>{const d=data[index];speak(`The letter ${d[0]}.`,0.55)};
+document.addEventListener("contextmenu",e=>e.preventDefault());
+if("serviceWorker" in navigator && location.protocol.startsWith("http"))window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+if(window.matchMedia("(display-mode: standalone)").matches){document.documentElement.classList.add("installed")}
+</script>
+</body></html>
